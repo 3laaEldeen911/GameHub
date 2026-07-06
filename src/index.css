@@ -13,5 +13,7 @@
 }
 
 body {
+
   font-family: var(--basic-font);
+  background-color: #070F2B ;
 }
