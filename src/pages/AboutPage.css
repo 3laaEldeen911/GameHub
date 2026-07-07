@@ -1,0 +1,388 @@
+/* ============================================================
+   AboutPage.css — GameVerse About Page
+   ============================================================ */
+
+:root {
+  --gv-bg: #0d0d1a;
+  --gv-bg-secondary: #12121f;
+  --gv-accent: #6c5ce7;
+  --gv-accent-hover: #5a4bd1;
+  --gv-accent-light: #a29bfe;
+  --gv-text: #ffffff;
+  --gv-text-muted: #9090aa;
+  --gv-card-bg: #16162a;
+  --gv-card-border: rgba(108, 92, 231, 0.18);
+  --gv-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --gv-radius: 12px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.about-page {
+  min-height: 100vh;
+  background: var(--gv-bg);
+  font-family: var(--gv-font);
+  color: var(--gv-text);
+}
+
+/* ══════════════════════════════════════════════════════════
+   HERO
+   ══════════════════════════════════════════════════════════ */
+.about-hero {
+  position: relative;
+  height: 380px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      135deg,
+      #1a0a2e 0%,
+      #0d1b3e 40%,
+      #1a0a2e 100%
+    );
+}
+
+/* Animated glow orbs in background */
+.about-hero::before {
+  content: "";
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(108, 92, 231, 0.35) 0%, transparent 70%);
+  top: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: heroGlow 6s ease-in-out infinite alternate;
+}
+
+.about-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=1400&q=80")
+    center / cover no-repeat;
+  opacity: 0.18;
+}
+
+@keyframes heroGlow {
+  from { opacity: 0.6; }
+  to   { opacity: 1; }
+}
+
+.about-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(13, 13, 26, 0.5) 0%,
+    rgba(13, 13, 26, 0.75) 100%
+  );
+  z-index: 1;
+}
+
+.about-hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 620px;
+  padding: 0 24px;
+  animation: fadeUp 0.7s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.about-hero-title {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.5px;
+  text-shadow: 0 2px 24px rgba(108, 92, 231, 0.5);
+  margin-bottom: 16px;
+}
+
+.about-hero-subtitle {
+  font-size: clamp(0.9rem, 2vw, 1.05rem);
+  color: #c0c0d8;
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+.about-hero-btn {
+  display: inline-block;
+  padding: 12px 32px;
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  letter-spacing: 0.3px;
+  transition: background 0.25s, border-color 0.25s, transform 0.2s;
+}
+
+.about-hero-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #fff;
+  transform: translateY(-2px);
+}
+
+/* ══════════════════════════════════════════════════════════
+   WHAT WE OFFER
+   ══════════════════════════════════════════════════════════ */
+.about-offers {
+  background: var(--gv-bg-secondary);
+  padding: 72px 24px;
+}
+
+.about-offers-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.about-offers-heading {
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 800;
+  text-align: center;
+  color: #fff;
+  margin-bottom: 60px;
+  letter-spacing: -0.5px;
+}
+
+/* ── Feature card ── */
+.about-feature-card {
+  display: flex;
+  gap: 48px;
+  align-items: flex-start;
+  margin-bottom: 72px;
+  padding-bottom: 72px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.about-feature-card:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.about-feature-card--reversed {
+  flex-direction: row-reverse;
+}
+
+/* ── Left text panel ── */
+.about-feature-left {
+  flex: 0 0 320px;
+  padding-top: 8px;
+}
+
+.about-feature-title {
+  font-size: clamp(1.1rem, 2.5vw, 1.45rem);
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 16px;
+  line-height: 1.3;
+}
+
+.about-feature-desc {
+  font-size: 14px;
+  color: var(--gv-text-muted);
+  line-height: 1.75;
+  margin-bottom: 24px;
+}
+
+.about-feature-btn {
+  display: inline-block;
+  padding: 10px 24px;
+  background: var(--gv-accent);
+  color: #fff;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.about-feature-btn:hover {
+  background: var(--gv-accent-hover);
+  transform: translateY(-2px);
+}
+
+/* ── Right game grid panel ── */
+.about-feature-right {
+  flex: 1;
+  min-width: 0;
+}
+
+.about-feature-right--text {
+  flex: 0 0 300px;
+  padding-top: 8px;
+}
+
+/* Game card grid */
+.about-games-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 8px;
+}
+
+/* ── Individual game card ── */
+.about-game-card {
+  background: var(--gv-card-bg);
+  border: 1px solid var(--gv-card-border);
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.about-game-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  border-color: rgba(108, 92, 231, 0.55);
+  box-shadow: 0 8px 24px rgba(108, 92, 231, 0.25);
+}
+
+.about-game-card-img-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #1e1e34;
+}
+
+.about-game-card-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.about-game-card:hover .about-game-card-img-wrap img {
+  transform: scale(1.06);
+}
+
+.about-game-card-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  background: linear-gradient(135deg, #1e1e34, #2a2a48);
+}
+
+.about-game-card-title {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #c0c0d8;
+  padding: 6px 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Exclusive section image wrap */
+.about-exclusive-img-wrap {
+  border-radius: var(--gv-radius);
+  overflow: hidden;
+  background: linear-gradient(135deg, #0d1b3e 0%, #1a0a2e 100%);
+  padding: 12px;
+  border: 1px solid var(--gv-card-border);
+}
+
+/* ── Skeleton loading ── */
+.skeleton {
+  animation: shimmer 1.4s infinite;
+  background: linear-gradient(
+    90deg,
+    #1e1e34 0%,
+    #28283e 50%,
+    #1e1e34 100%
+  );
+  background-size: 200% 100%;
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: inherit;
+}
+
+.skeleton-line {
+  height: 10px;
+  margin: 8px 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ── API error ── */
+.about-api-error {
+  color: #ff6b6b;
+  font-size: 13px;
+  padding: 8px;
+}
+
+.about-api-error--center {
+  text-align: center;
+}
+
+/* ══════════════════════════════════════════════════════════
+   RESPONSIVE
+   ══════════════════════════════════════════════════════════ */
+@media (max-width: 992px) {
+  .about-feature-card,
+  .about-feature-card--reversed {
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .about-feature-left {
+    flex: none;
+    width: 100%;
+  }
+
+  .about-feature-right--text {
+    flex: none;
+    width: 100%;
+  }
+
+  .about-games-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .about-hero {
+    height: 300px;
+  }
+
+  .about-games-grid {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: unset;
+  }
+
+  .about-offers {
+    padding: 48px 16px;
+  }
+}
+
+@media (max-width: 400px) {
+  .about-games-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
