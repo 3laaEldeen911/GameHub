@@ -4,7 +4,7 @@ import { Link, NavLink } from "react-router-dom";
 
 export default function NavBar() {
   return (
-<nav className="w-full bg-gradient-to-b from-[#070F2B] to-[#070F2B]/20 py-5 px-12 flex items-center justify-between select-none">      
+<nav className="w-full min-h-20 bg-gradient-to-b from-[#070F2B] to-[#070F2B]/20 py-5 px-4 sm:px-6 lg:px-12 flex items-center justify-between flex-wrap gap-4 select-none">      
       <div className="flex items-center gap-8">
         <Link to="/" className="flex items-center">
           <img src={logo} alt="Logo" className="h-11 w-auto" />
@@ -29,7 +29,7 @@ export default function NavBar() {
           <NavLink to="/browse" className={({ isActive }) => isActive ? "text-white font-bold" : "text-gray-400 hover:text-white transition-colors"}>Browse</NavLink>
         </li>
         <li>
-          <NavLink to="/Categories" className={({ isActive }) => isActive ? "text-white font-bold" : "text-gray-400 hover:text-white transition-colors"}>News</NavLink>
+          <NavLink to="/categories" className={({ isActive }) => isActive ? "text-white font-bold" : "text-gray-400 hover:text-white transition-colors"}>Categories</NavLink>
         </li>
         <li>
           <NavLink to="/about" className={({ isActive }) => isActive ? "text-white font-bold" : "text-gray-400 hover:text-white transition-colors"}>About</NavLink>
@@ -38,12 +38,18 @@ export default function NavBar() {
 
       
       <div className="flex items-center gap-4">
-        <button className="text-white text-sm font-light px-6 py-2 rounded-full border border-white/60 hover:bg-white/10 transition-all">
+        <Link
+          to="/login"
+          className="text-white text-sm font-light px-6 py-2 rounded-full border border-white/60 hover:bg-white/10 transition-all text-center"
+        >
           Log in
-        </button>
-        <button className="bg-[#231d65] text-white text-sm font-normal px-6 py-2 rounded-full hover:bg-[#2e2685] transition-all">
+        </Link>
+        <Link
+          to="/register"
+          className="bg-[#231d65] text-white text-sm font-normal px-6 py-2 rounded-full hover:bg-[#2e2685] transition-all text-center"
+        >
           Register
-        </button>
+        </Link>
       </div>
 
     </nav>
