@@ -1,6 +1,7 @@
 import './App.css'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import NavBar from './Components/NavBar'
+import Footer from './Components/Footer'
 import HomePage from './Pages/HomePage'
 import BrowsePage from './Pages/BrowsePage'
 import Categories from './Pages/Categories'
@@ -29,6 +30,7 @@ function App() {
         <Route path="/register" element={<RegisterPage onSubmit={handleRegister} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <Footer />
     </>
   )
 }
