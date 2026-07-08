@@ -1,4 +1,4 @@
-const API_KEY = "YOUR_API_KEY";
+const API_KEY = "f933abb393c7462dab8b12f34dfaaf4f";
 const BASE_URL = "https://api.rawg.io/api";
 
 async function fetchData(endpoint) {
