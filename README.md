@@ -1,16 +1,78 @@
-# React + Vite
+# GameHub
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+GameHub is a simple React + Vite project that displays games from the RAWG API. The app includes a home page with featured games, search, game categories, and a game details page.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Home page with a featured hero slider
+- Upcoming, trending, best seller, and best deal sections
+- Search for games by name
+- Game details page
+- Lazy loading for better performance
+- Simple and beginner-friendly React structure
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React
+- Vite
+- React Router DOM
+- Tailwind CSS
+- Axios
+- Swiper
+- React Icons
 
-## Expanding the ESLint configuration
+## Project Structure
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+src/
+├── api/
+│   └── rawg.js
+├── Components/
+│   ├── Footer.jsx
+│   ├── GameCard.jsx
+│   ├── HomePageSections.jsx
+│   └── NavBar.jsx
+├── Pages/
+│   ├── AboutPage.jsx
+│   ├── BrowsePage.jsx
+│   ├── Categories.jsx
+│   ├── GameDetailsPage.jsx
+│   ├── HomePage.jsx
+│   ├── loginPage.jsx
+│   ├── registerPage.jsx
+│   └── ShoppingCart.jsx
+├── App.jsx
+├── main.jsx
+└── index.css
+```
+
+## Installation
+
+1. Clone the repository
+2. Install dependencies
+
+```bash
+npm install
+```
+
+3. Run the development server
+
+```bash
+npm run dev
+```
+
+## Build
+
+To create a production build:
+
+```bash
+npm run build
+```
+
+## API
+
+This project uses the RAWG API for game data.
+
+## Notes
+
+The project is built in a simple way so it is easy to understand and suitable for learning React and Vite.
