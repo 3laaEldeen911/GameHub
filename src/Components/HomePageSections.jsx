@@ -1,6 +1,7 @@
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Navigation } from 'swiper/modules'
 import { FaHeart, FaShoppingCart } from 'react-icons/fa'
+import { Link } from 'react-router-dom'
 import 'swiper/css'
 import 'swiper/css/navigation'
 
@@ -30,11 +31,13 @@ export default function HomePageSections({ title, games }) {
       >
         {games.map((game) => (
           <SwiperSlide key={game.id}>
-            <div className="group overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-lg transition hover:-translate-y-1 hover:border-cyan-500">
+            <Link to={`/game/${game.id}`} className="group block overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-lg transition hover:-translate-y-1 hover:border-cyan-500">
               <div className="relative">
                 <img
                   src={game.background_image || 'https://via.placeholder.com/600x400'}
                   alt={game.name}
+                  loading="lazy"
+                  decoding="async"
                   className="h-44 w-full object-cover"
                 />
                 <button className="absolute right-3 top-3 rounded-full bg-slate-950/70 p-2 text-white transition hover:bg-cyan-500">
@@ -59,7 +62,7 @@ export default function HomePageSections({ title, games }) {
                   </button>
                 </div>
               </div>
-            </div>
+            </Link>
           </SwiperSlide>
         ))}
       </Swiper>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Navigation, Pagination } from 'swiper/modules'
-import { FaHeart, FaShoppingCart, FaStar } from 'react-icons/fa'
+import { FaHeart, FaShoppingCart, FaStar, FaSearch } from 'react-icons/fa'
 import HomePageSections from '../Components/HomePageSections'
 import {
   getFeaturedGames,
@@ -9,6 +9,7 @@ import {
   getTrendingGames,
   getTopRatedGames,
   getPopularGames,
+  searchGames,
 } from '../api/rawg'
 import 'swiper/css'
 import 'swiper/css/navigation'
@@ -22,6 +23,9 @@ export default function HomePage() {
   const [bestSellers, setBestSellers] = useState([])
   const [bestDeals, setBestDeals] = useState([])
   const [loading, setLoading] = useState(true)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [searchResults, setSearchResults] = useState([])
+  const [searchLoading, setSearchLoading] = useState(false)
 
   // Load all API data once when the page opens.
   useEffect(() => {
@@ -50,6 +54,28 @@ export default function HomePage() {
     loadData()
   }, [])
 
+  useEffect(() => {
+    if (!searchTerm.trim()) {
+      setSearchResults([])
+      return
+    }
+
+    async function handleSearch() {
+      try {
+        setSearchLoading(true)
+        const results = await searchGames(searchTerm)
+        setSearchResults(results)
+      } catch (error) {
+        console.error('Search failed:', error)
+      } finally {
+        setSearchLoading(false)
+      }
+    }
+
+    const timer = setTimeout(handleSearch, 400)
+    return () => clearTimeout(timer)
+  }, [searchTerm])
+
   // Show a simple loading spinner while data is being fetched.
   if (loading) {
     return (
@@ -65,6 +91,38 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-slate-950 text-white">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <section className="mb-8 rounded-2xl border border-slate-800 bg-slate-900 p-4 shadow-lg">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2 className="text-xl font-semibold text-white">Search Games</h2>
+              <p className="text-sm text-slate-400">Find your favorite game quickly.</p>
+            </div>
+            <div className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2">
+              <FaSearch className="text-slate-400" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search for a game..."
+                className="w-full bg-transparent text-sm text-white outline-none sm:w-72"
+              />
+            </div>
+          </div>
+
+          {searchLoading && <p className="mt-3 text-sm text-cyan-400">Searching...</p>}
+
+          {searchResults.length > 0 && (
+            <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {searchResults.slice(0, 6).map((game) => (
+                <a key={game.id} href={`/game/${game.id}`} className="rounded-xl border border-slate-800 bg-slate-950 p-3 transition hover:border-cyan-500">
+                  <p className="font-semibold text-white">{game.name}</p>
+                  <p className="mt-1 text-sm text-slate-400">⭐ {game.rating}</p>
+                </a>
+              ))}
+            </div>
+          )}
+        </section>
+
         {/* Hero slider section */}
         <section className="mb-12">
           <Swiper
@@ -80,6 +138,8 @@ export default function HomePage() {
                   <img
                     src={game.background_image || 'https://via.placeholder.com/1200x600'}
                     alt={game.name}
+                    loading="eager"
+                    decoding="async"
                     className="h-[420px] w-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/70 to-transparent" />
