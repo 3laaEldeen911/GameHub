@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Navigation, Pagination, Autoplay } from 'swiper/modules'
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa'
-import HomePageSections from '../components/HomePageSections'
+import HomePageSections from '../Components/HomePageSections'
 import {
   getFeaturedGames,
   getUpcomingGames,

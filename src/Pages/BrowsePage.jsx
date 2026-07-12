@@ -1,13 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Swiper, SwiperSlide } from 'swiper/react'
-import { Navigation, Pagination, Autoplay } from 'swiper/modules'
-import { FaChevronLeft, FaChevronRight } from 'react-icons/fa'
-import GameCard from '../components/GameCard'
+import { useSearchParams } from 'react-router-dom'
+import GameCard from '../Components/GameCard'
 import { getGames, getGenres, getPlatforms } from '../api/rawg'
-import 'swiper/css'
-import 'swiper/css/navigation'
-import 'swiper/css/pagination'
-
 const sortOptions = [
   { value: '-added', label: 'Most Popular' },
   { value: '-rating', label: 'Top Rated' },
@@ -16,6 +10,7 @@ const sortOptions = [
 ]
 
 export default function BrowsePage() {
+  const [searchParams] = useSearchParams()
   const [games, setGames] = useState([])
   const [genres, setGenres] = useState([])
   const [platforms, setPlatforms] = useState([])
@@ -23,7 +18,7 @@ export default function BrowsePage() {
   const [filters, setFilters] = useState({
     search: '',
     ordering: '-added',
-    genre: '',
+    genre: searchParams.get('genre') || '',
     platform: '',
   })
 
@@ -74,10 +69,8 @@ export default function BrowsePage() {
     setFilters({ search: '', ordering: '-added', genre: '', platform: '' })
   }
 
-  const heroSlides = games.slice(0, 4)
-
   return (
-    <div className="min-h-screen bg-slate-950 px-4 py-8 text-white sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#070F2B] px-4 py-8 text-white sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <div className="mb-8 rounded-3xl border border-slate-800 bg-slate-900/80 p-8 shadow-2xl shadow-black/20">
           <h1 className="text-3xl font-bold tracking-tight">Browse Games</h1>

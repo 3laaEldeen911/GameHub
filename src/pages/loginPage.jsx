@@ -1,17 +1,50 @@
-import  { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../style/loginPage.css";
+import { useAuth } from "../context/AuthContext";
+
+const LOGIN_EMAIL_KEY = "gamehub-login-email"
 
 export default function LoginPage({ mode = "login", onSubmit }) {
   const [showPassword, setShowPassword] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [email, setEmail] = useState(() => localStorage.getItem(LOGIN_EMAIL_KEY) || "");
   const isSignup = mode === "signup";
   const navigate = useNavigate();
+  const { login, register } = useAuth();
+
+  useEffect(() => {
+    if (!isSignup) {
+      localStorage.setItem(LOGIN_EMAIL_KEY, email)
+    }
+  }, [email, isSignup])
 
   const handleSubmit = (e) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.target));
     onSubmit?.(data);
-    
+
+    if (isSignup) {
+      const result = register({
+        name: data.fullName || "",
+        email: data.email,
+        password: data.password,
+      })
+
+      if (!result.success) {
+        setErrorMessage(result.message)
+        return
+      }
+    } else {
+      const result = login(data.email, data.password)
+
+      if (!result.success) {
+        setErrorMessage(result.message)
+        return
+      }
+    }
+
+    navigate("/")
   };
 
   return (
@@ -49,6 +82,8 @@ export default function LoginPage({ mode = "login", onSubmit }) {
               name="email"
               type="email"
               placeholder="Email Address"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               required
             />
 
@@ -83,6 +118,8 @@ export default function LoginPage({ mode = "login", onSubmit }) {
                 </span>
               </label>
             )}
+
+            {errorMessage && <p className="text-sm text-red-400">{errorMessage}</p>}
 
             <button type="submit" className="auth-submit">
               {isSignup ? "Submit" : "Log in"}

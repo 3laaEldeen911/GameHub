@@ -19,7 +19,7 @@ export default function Footer() {
 					<ul className="flex flex-col gap-2 text-gray-400 text-sm">
 						<li><Link to="/browse" className="hover:text-white transition-colors">All Games</Link></li>
 						<li><Link to="/categories" className="hover:text-white transition-colors">Categories</Link></li>
-						<li><Link to="/about" className="hover:text-white transition-colors">About Us</Link></li>
+						<li><Link to="/wishlist" className="hover:text-white transition-colors">Wishlist</Link></li>
 					</ul>
 				</div>
 

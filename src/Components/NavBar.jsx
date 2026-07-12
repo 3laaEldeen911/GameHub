@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react'
 import logo from '../assets/G.svg'
-import { FaSearch } from 'react-icons/fa'
+import { FaSearch, FaHeart, FaShoppingCart } from 'react-icons/fa'
 import { Link, NavLink } from 'react-router-dom'
 import { searchGames } from '../api/rawg'
+import { useAuth } from '../context/AuthContext'
 
 export default function NavBar() {
   const [searchTerm, setSearchTerm] = useState('')
   const [searchResults, setSearchResults] = useState([])
   const [searchLoading, setSearchLoading] = useState(false)
+  const { user, logout, wishlist, cartItemCount } = useAuth()
 
   useEffect(() => {
     if (!searchTerm.trim()) {
@@ -90,20 +92,35 @@ export default function NavBar() {
             Categories
           </NavLink>
         </li>
-        <li>
-          <NavLink to="/about" className={({ isActive }) => (isActive ? 'font-bold text-white' : 'text-gray-400 transition-colors hover:text-white')}>
-            About
-          </NavLink>
-        </li>
       </ul>
 
-      <div className="flex items-center gap-4">
-        <Link to="/login" className="rounded-full border border-white/60 px-6 py-2 text-center text-sm font-light text-white transition-all hover:bg-white/10">
-          Log in
+      <div className="flex items-center gap-3">
+        <Link to="/wishlist" className="relative flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20">
+          <FaHeart className="text-sm" />
+          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-cyan-400 px-1 text-[10px] font-bold text-slate-950">
+            {wishlist.length}
+          </span>
         </Link>
-        <Link to="/register" className="rounded-full bg-[#231d65] px-6 py-2 text-center text-sm font-normal text-white transition-all hover:bg-[#2e2685]">
-          Register
+        <Link to="/cart" className="relative flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20">
+          <FaShoppingCart className="text-sm" />
+          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-fuchsia-500 px-1 text-[10px] font-bold text-white">
+            {cartItemCount}
+          </span>
         </Link>
+        {user ? (
+          <button onClick={logout} className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-slate-950 transition hover:bg-slate-200">
+            Logout
+          </button>
+        ) : (
+          <>
+            <Link to="/login" className="rounded-full border border-white/60 px-6 py-2 text-center text-sm font-light text-white transition-all hover:bg-white/10">
+              Log in
+            </Link>
+            <Link to="/register" className="rounded-full bg-[#231d65] px-6 py-2 text-center text-sm font-normal text-white transition-all hover:bg-[#2e2685]">
+              Register
+            </Link>
+          </>
+        )}
       </div>
     </nav>
   )
