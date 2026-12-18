@@ -1,0 +1,403 @@
+diff --git a/README.md b/README.md
+index 8090eb1..40cc561 100644
+--- a/README.md
++++ b/README.md
+@@ -23,27 +23,47 @@ GameHub is a simple React + Vite project that displays games from the RAWG API.
+ 
+ ## Project Structure
+ 
+-```bash
++```text
+ src/
+-├── api/
+-│   └── rawg.js
+ ├── Components/
+ │   ├── Footer.jsx
+ │   ├── GameCard.jsx
+ │   ├── HomePageSections.jsx
++│   ├── InputComponent.jsx
+ │   └── NavBar.jsx
+ ├── Pages/
+-│   ├── AboutPage.jsx
+ │   ├── BrowsePage.jsx
++│   ├── CartPage.jsx
+ │   ├── Categories.jsx
++│   ├── CheckoutPage.jsx
++│   ├── CheckoutSuccessPage.jsx
+ │   ├── GameDetailsPage.jsx
+ │   ├── HomePage.jsx
++│   ├── PlaceholderPage.jsx
++│   └── WishlistPage.jsx
++├── api/
++│   └── rawg.js
++├── assets/
++│   ├── G.svg
++│   ├── hero.png
++│   ├── react.svg
++│   └── vite.svg
++├── components/
++│   └── Toast.jsx
++├── context/
++│   └── AuthContext.jsx
++├── pages/
++│   ├── ShoppingCart.jsx
+ │   ├── loginPage.jsx
+-│   ├── registerPage.jsx
+-│   └── ShoppingCart.jsx
++│   └── registerPage.jsx
++├── style/
++│   └── loginPage.css
++├── utils/
++│   └── gamePrice.js
++├── App.css
+ ├── App.jsx
+-├── main.jsx
+-└── index.css
++├── index.css
++└── main.jsx
+ ```
+ 
+ ## Installation
+@@ -71,7 +91,7 @@ npm run build
+ 
+ ## API
+ 
+-This project uses the RAWG API for game data.
++This project uses the RAWG API for game data. The current demo keeps its RAWG key in `src/api/rawg.js`, so it is visible in the repository and browser bundle. A production setup should keep the key on a server, not in client-side code.
+ 
+ ## Notes
+ 
+diff --git a/src/App.jsx b/src/App.jsx
+index ffa76c4..8f1df2a 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -10,6 +10,7 @@ import RegisterPage from './pages/registerPage'
+ import WishlistPage from './Pages/WishlistPage'
+ import CartPage from './Pages/CartPage'
+ import CheckoutPage from './Pages/CheckoutPage'
++import PlaceholderPage from './Pages/PlaceholderPage'
+ 
+ const HomePage = lazy(() => import('./Pages/HomePage'))
+ const GameDetailsPage = lazy(() => import('./Pages/GameDetailsPage'))
+@@ -29,6 +30,9 @@ function App() {
+           <Route path="/checkout" element={<CheckoutPage />} />
+           <Route path="/login" element={<LoginPage />} />
+           <Route path="/register" element={<RegisterPage />} />
++          <Route path="/forgot-password" element={<PlaceholderPage title="Forgot password" description="Password reset is not available in this demo." />} />
++          <Route path="/terms" element={<PlaceholderPage title="Terms of use" description="Terms of use have not been published for this demo." />} />
++          <Route path="/privacy" element={<PlaceholderPage title="Privacy policy" description="A privacy policy has not been published for this demo." />} />
+           <Route path="*" element={<Navigate to="/" replace />} />
+         </Routes>
+       </Suspense>
+diff --git a/src/Components/GameCard.jsx b/src/Components/GameCard.jsx
+index a77f278..edca156 100644
+--- a/src/Components/GameCard.jsx
++++ b/src/Components/GameCard.jsx
+@@ -2,7 +2,7 @@ import { FaHeart } from 'react-icons/fa'
+ import { Link, useNavigate } from 'react-router-dom'
+ import { useAuth } from '../context/AuthContext'
+ import { formatPrice, getGamePrice } from '../utils/gamePrice'
+-import Toast from './Toast'
++import Toast from '../components/Toast'
+ import { useState } from 'react'
+ 
+ export default function GameCard({ game }) {
+diff --git a/src/Pages/CheckoutPage.jsx b/src/Pages/CheckoutPage.jsx
+index c841550..339d75f 100644
+--- a/src/Pages/CheckoutPage.jsx
++++ b/src/Pages/CheckoutPage.jsx
+@@ -2,18 +2,25 @@ import { useState, useEffect } from 'react'
+ import { Link, useNavigate } from 'react-router-dom'
+ import { FaCheckCircle } from 'react-icons/fa'
+ import { useAuth } from '../context/AuthContext'
++import { formatPrice, getGamePrice } from '../utils/gamePrice'
++
++const getLineTotal = (item) => getGamePrice(item) * (item.quantity || 1)
+ 
+ export default function CheckoutPage() {
+   const navigate = useNavigate()
+-  const { user, cart, clearCart } = useAuth()
++  const { user, cart, clearCart, isHydrated } = useAuth()
+   const [orderComplete, setOrderComplete] = useState(false)
+   const [orderDetails, setOrderDetails] = useState(null)
+ 
+   useEffect(() => {
+-    if (cart.length === 0 && !orderComplete) {
+-      navigate('/cart')
++    if (isHydrated && cart.length === 0 && !orderComplete) {
++      navigate('/cart', { replace: true })
+     }
+-  }, [cart, navigate, orderComplete])
++  }, [isHydrated, cart.length, navigate, orderComplete])
++
++  if (!isHydrated || (cart.length === 0 && !orderComplete)) {
++    return <div className="flex min-h-screen items-center justify-center bg-[#070F2B] text-white">Loading checkout...</div>
++  }
+ 
+   if (!user) {
+     return (
+@@ -29,7 +36,7 @@ export default function CheckoutPage() {
+     )
+   }
+ 
+-  const subtotal = cart.reduce((sum, item) => sum + (item.price || 39.99), 0)
++  const subtotal = cart.reduce((sum, item) => sum + getLineTotal(item), 0)
+   const tax = subtotal * 0.08
+   const total = subtotal + tax
+ 
+@@ -76,10 +83,10 @@ export default function CheckoutPage() {
+                     </div>
+                     <div className="flex-1">
+                       <h3 className="font-semibold text-white">{item.name}</h3>
+-                      <p className="text-sm text-slate-400">1x Total</p>
++                      <p className="text-sm text-slate-400">Quantity: {item.quantity || 1}</p>
+                     </div>
+                     <div className="text-right">
+-                      <p className="font-semibold text-white">${(item.price || 39.99).toFixed(2)}</p>
++                      <p className="font-semibold text-white">{formatPrice(getLineTotal(item))}</p>
+                     </div>
+                   </div>
+                 ))}
+@@ -88,15 +95,15 @@ export default function CheckoutPage() {
+               <div className="mt-6 space-y-2 border-t border-white/10 pt-6 text-sm">
+                 <div className="flex justify-between text-slate-400">
+                   <span>Subtotal</span>
+-                  <span>${subtotal.toFixed(2)}</span>
++                  <span>{formatPrice(orderDetails.subtotal)}</span>
+                 </div>
+                 <div className="flex justify-between text-slate-400">
+                   <span>Tax (8%)</span>
+-                  <span>${tax.toFixed(2)}</span>
++                  <span>{formatPrice(orderDetails.tax)}</span>
+                 </div>
+                 <div className="flex justify-between border-t border-white/10 pt-2 text-lg font-bold">
+                   <span>Total</span>
+-                  <span className="text-cyan-400">${total.toFixed(2)}</span>
++                  <span className="text-cyan-400">{formatPrice(orderDetails.total)}</span>
+                 </div>
+               </div>
+             </div>
+@@ -148,9 +155,10 @@ export default function CheckoutPage() {
+                 <div className="flex flex-1 flex-col justify-between">
+                   <div>
+                     <h3 className="font-semibold text-white">{item.name}</h3>
+-                    <p className="text-sm text-slate-400">{item.description_raw || 'Game description'}</p>
++                    <p className="line-clamp-2 text-sm text-slate-400">{item.description_raw || 'Game description'}</p>
++                    <p className="text-sm text-slate-400">Quantity: {item.quantity || 1}</p>
+                   </div>
+-                  <p className="font-semibold text-white">${(item.price || 39.99).toFixed(2)}</p>
++                  <p className="font-semibold text-white">{formatPrice(getLineTotal(item))}</p>
+                 </div>
+               </div>
+             ))}
+diff --git a/src/Pages/GameDetailsPage.jsx b/src/Pages/GameDetailsPage.jsx
+index 778f404..125247b 100644
+--- a/src/Pages/GameDetailsPage.jsx
++++ b/src/Pages/GameDetailsPage.jsx
+@@ -4,7 +4,7 @@ import { FaArrowLeft, FaStar, FaHeart, FaShoppingCart } from 'react-icons/fa'
+ import { getGameDetails } from '../api/rawg'
+ import { formatPrice, getGamePrice } from '../utils/gamePrice'
+ import { useAuth } from '../context/AuthContext'
+-import Toast from '../Components/Toast'
++import Toast from '../components/Toast'
+ 
+ export default function GameDetailsPage() {
+   const { id } = useParams()
+diff --git a/src/Pages/HomePage.jsx b/src/Pages/HomePage.jsx
+index 84b284f..9213ffe 100644
+--- a/src/Pages/HomePage.jsx
++++ b/src/Pages/HomePage.jsx
+@@ -4,18 +4,29 @@ import { Navigation, Pagination, Autoplay } from 'swiper/modules'
+ import { FaChevronLeft, FaChevronRight } from 'react-icons/fa'
+ import HomePageSections from '../Components/HomePageSections'
+ import {
+-  getFeaturedGames,
++  getGameDetails,
+   getUpcomingGames,
+   getTrendingGames,
+   getTopRatedGames,
+   getPopularGames,
+ } from '../api/rawg'
++import { formatPrice, getGamePrice } from '../utils/gamePrice'
+ import 'swiper/css'
+ import 'swiper/css/navigation'
+ import 'swiper/css/pagination'
+ 
++function getHeroDescription(game, description) {
++  const summary = (description || game.description_raw)?.replace(/\s+/g, ' ').trim()
++  if (summary) {
++    return summary.length > 180 ? `${summary.slice(0, 179).replace(/\s+\S*$/, '')}…` : summary
++  }
++
++  const genres = game.genres?.map(({ name }) => name).join(', ')
++  return genres ? `Explore ${game.name}. Genres: ${genres}.` : `Explore ${game.name}.`
++}
++
+ export default function HomePage() {
+-  const [featuredGames, setFeaturedGames] = useState([])
++  const [heroDescriptions, setHeroDescriptions] = useState({})
+   const [upcomingGames, setUpcomingGames] = useState([])
+   const [trendingGames, setTrendingGames] = useState([])
+   const [bestSellers, setBestSellers] = useState([])
+@@ -23,29 +34,46 @@ export default function HomePage() {
+   const [loading, setLoading] = useState(true)
+ 
+   useEffect(() => {
++    let cancelled = false
++
++    async function loadHeroDescriptions(games) {
++      const descriptions = await Promise.allSettled(games.map(async (game) => {
++        const details = await getGameDetails(game.id)
++        return [game.id, details?.description_raw]
++      }))
++
++      if (!cancelled) {
++        setHeroDescriptions(Object.fromEntries(
++          descriptions.filter(({ status }) => status === 'fulfilled').map(({ value }) => value),
++        ))
++      }
++    }
++
+     async function loadData() {
+       try {
+-        const [featured, upcoming, trending, sellers, deals] = await Promise.all([
+-          getFeaturedGames(),
++        const [upcoming, trending, sellers, deals] = await Promise.all([
+           getUpcomingGames(),
+           getTrendingGames(),
+           getTopRatedGames(),
+           getPopularGames(),
+         ])
+ 
+-        setFeaturedGames(featured)
++        if (cancelled) return
++
+         setUpcomingGames(upcoming)
+         setTrendingGames(trending)
+         setBestSellers(sellers)
+         setBestDeals(deals)
++        void loadHeroDescriptions(trending)
+       } catch (error) {
+         console.error('Failed to load homepage data:', error)
+       } finally {
+-        setLoading(false)
++        if (!cancelled) setLoading(false)
+       }
+     }
+ 
+     loadData()
++    return () => { cancelled = true }
+   }, [])
+ 
+   if (loading) {
+@@ -106,15 +134,15 @@ export default function HomePage() {
+                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+ 
+                   {/* محتوى السلايدر */}
+-                  <div className="absolute inset-0 p-8 md:p-16 flex flex-col md:flex-row md:justify-between md:items-end gap-12 z-10">
++                  <div className="absolute inset-0 p-8 md:p-16 flex flex-col md:flex-row md:justify-between md:items-end gap-4 md:gap-12 z-10">
+                     
+                     {/* الجانب الأيسر: النصوص */}
+                     <div className="max-w-xl text-left md:max-w-2xl">
+-                      <h1 className="mb-4 text-5xl font-black uppercase tracking-tighter text-white leading-[0.95] sm:text-6xl md:text-7xl font-sans max-w-md">
++                      <h1 className="mb-4 break-words text-4xl font-black uppercase tracking-tighter text-white leading-[0.95] sm:text-6xl md:text-7xl font-sans max-w-md">
+                         {slide.name}
+                       </h1>
+-                      <p className="mb-6 text-sm md:text-base text-gray-300 font-normal leading-relaxed max-w-lg opacity-90">
+-                        {slide.description_raw || 'Five years after the events of The Last of Us, Ellie embarks on another journey through a post-apocalyptic America on a mission of vengeance against a mysterious militia.'}
++                      <p className="line-clamp-3 mb-6 text-sm md:text-base text-gray-300 font-normal leading-relaxed max-w-lg opacity-90">
++                        {getHeroDescription(slide, heroDescriptions[slide.id])}
+                       </p>
+                     </div>
+ 
+@@ -122,7 +150,7 @@ export default function HomePage() {
+                     <div className="flex flex-col items-stretch md:items-end gap-3 min-w-[240px]">
+                       {/* السعر فوق الأزرار مباشرة */}
+                       <span className="text-gray-300 font-medium text-sm md:text-base px-2 md:text-right">
+-                        ${slide.price || '49.99'}
++                        {formatPrice(getGamePrice(slide))}
+                       </span>
+                       
+                       <button className="w-full md:w-56 rounded-full bg-white py-3 px-8 font-bold text-slate-950 transition hover:bg-gray-200 text-center text-sm tracking-wide shadow-lg">
+@@ -141,10 +169,10 @@ export default function HomePage() {
+           </Swiper>
+ 
+           {/* أزرار التنقل الجانبية المخصصة (مطابقة تماماً للصورة من حيث الشكل والشفافية والتأثير الضبابي) */}
+-          <button className="swiper-button-prev-custom absolute left-6 top-1/2 z-20 -translate-y-1/2 flex h-24 w-11 items-center justify-center rounded-[1.5rem] bg-neutral-900/40 text-white backdrop-blur-md transition hover:bg-neutral-900/70 cursor-pointer border border-white/5">
++          <button type="button" aria-label="Previous featured game" className="swiper-button-prev-custom absolute bottom-4 left-4 z-20 flex h-11 w-11 md:bottom-auto md:top-1/2 md:h-24 md:-translate-y-1/2 items-center justify-center rounded-[1.5rem] bg-neutral-900/40 text-white backdrop-blur-md transition hover:bg-neutral-900/70 cursor-pointer border border-white/5">
+             <FaChevronLeft size={16} />
+           </button>
+-          <button className="swiper-button-next-custom absolute right-6 top-1/2 z-20 -translate-y-1/2 flex h-24 w-11 items-center justify-center rounded-[1.5rem] bg-neutral-900/40 text-white backdrop-blur-md transition hover:bg-neutral-900/70 cursor-pointer border border-white/5">
++          <button type="button" aria-label="Next featured game" className="swiper-button-next-custom absolute bottom-4 right-4 z-20 flex h-11 w-11 md:bottom-auto md:top-1/2 md:h-24 md:-translate-y-1/2 items-center justify-center rounded-[1.5rem] bg-neutral-900/40 text-white backdrop-blur-md transition hover:bg-neutral-900/70 cursor-pointer border border-white/5">
+             <FaChevronRight size={16} />
+           </button>
+         </section>
+diff --git a/src/Pages/PlaceholderPage.jsx b/src/Pages/PlaceholderPage.jsx
+new file mode 100644
+index 0000000..36eecdd
+--- /dev/null
++++ b/src/Pages/PlaceholderPage.jsx
+@@ -0,0 +1,15 @@
++import { Link } from 'react-router-dom'
++
++export default function PlaceholderPage({ title, description }) {
++  return (
++    <main className="flex min-h-screen items-center justify-center bg-[#070F2B] px-6 py-16 text-white">
++      <section className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0d1535] p-8 text-center">
++        <h1 className="mb-3 text-2xl font-bold">{title}</h1>
++        <p className="mb-6 text-slate-400">{description}</p>
++        <Link to="/login" className="inline-block rounded-xl bg-[#231d65] px-5 py-2.5 font-semibold hover:bg-[#2e2685]">
++          Back to login
++        </Link>
++      </section>
++    </main>
++  )
++}
+diff --git a/src/context/AuthContext.jsx b/src/context/AuthContext.jsx
+index d5ed64b..7416f30 100644
+--- a/src/context/AuthContext.jsx
++++ b/src/context/AuthContext.jsx
+@@ -12,6 +12,7 @@ export function AuthProvider({ children }) {
+   const [users, setUsers] = useState([])
+   const [wishlist, setWishlist] = useState([])
+   const [cart, setCart] = useState([])
++  const [isHydrated, setIsHydrated] = useState(false)
+ 
+   useEffect(() => {
+     try {
+@@ -25,12 +26,16 @@ export function AuthProvider({ children }) {
+       }
+     } catch (error) {
+       console.error('Failed to load auth data:', error)
++    } finally {
++      setIsHydrated(true)
+     }
+   }, [])
+ 
+   useEffect(() => {
+-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ user, users, wishlist, cart }))
+-  }, [user, users, wishlist, cart])
++    if (isHydrated) {
++      localStorage.setItem(STORAGE_KEY, JSON.stringify({ user, users, wishlist, cart }))
++    }
++  }, [isHydrated, user, users, wishlist, cart])
+ 
+   const login = (email, password) => {
+     const foundUser = users.find((item) => item.email === email)
+@@ -141,6 +146,7 @@ export function AuthProvider({ children }) {
+       cart,
+       cartItemCount,
+       isAuthenticated: Boolean(user),
++      isHydrated,
+       login,
+       register,
+       logout,
+@@ -153,7 +159,7 @@ export function AuthProvider({ children }) {
+       isInWishlist,
+       isInCart,
+     }),
+-    [user, users, wishlist, cart, cartItemCount],
++    [user, users, wishlist, cart, cartItemCount, isHydrated],
+   )
+ 
+   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
