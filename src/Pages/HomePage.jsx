@@ -4,18 +4,29 @@ import { Navigation, Pagination, Autoplay } from 'swiper/modules'
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa'
 import HomePageSections from '../Components/HomePageSections'
 import {
-  getFeaturedGames,
+  getGameDetails,
   getUpcomingGames,
   getTrendingGames,
   getTopRatedGames,
   getPopularGames,
 } from '../api/rawg'
+import { formatPrice, getGamePrice } from '../utils/gamePrice'
 import 'swiper/css'
 import 'swiper/css/navigation'
 import 'swiper/css/pagination'
 
+function getHeroDescription(game, description) {
+  const summary = (description || game.description_raw)?.replace(/\s+/g, ' ').trim()
+  if (summary) {
+    return summary.length > 180 ? `${summary.slice(0, 179).replace(/\s+\S*$/, '')}…` : summary
+  }
+
+  const genres = game.genres?.map(({ name }) => name).join(', ')
+  return genres ? `Explore ${game.name}. Genres: ${genres}.` : `Explore ${game.name}.`
+}
+
 export default function HomePage() {
-  const [featuredGames, setFeaturedGames] = useState([])
+  const [heroDescriptions, setHeroDescriptions] = useState({})
   const [upcomingGames, setUpcomingGames] = useState([])
   const [trendingGames, setTrendingGames] = useState([])
   const [bestSellers, setBestSellers] = useState([])
@@ -23,29 +34,46 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    let cancelled = false
+
+    async function loadHeroDescriptions(games) {
+      const descriptions = await Promise.allSettled(games.map(async (game) => {
+        const details = await getGameDetails(game.id)
+        return [game.id, details?.description_raw]
+      }))
+
+      if (!cancelled) {
+        setHeroDescriptions(Object.fromEntries(
+          descriptions.filter(({ status }) => status === 'fulfilled').map(({ value }) => value),
+        ))
+      }
+    }
+
     async function loadData() {
       try {
-        const [featured, upcoming, trending, sellers, deals] = await Promise.all([
-          getFeaturedGames(),
+        const [upcoming, trending, sellers, deals] = await Promise.all([
           getUpcomingGames(),
           getTrendingGames(),
           getTopRatedGames(),
           getPopularGames(),
         ])
 
-        setFeaturedGames(featured)
+        if (cancelled) return
+
         setUpcomingGames(upcoming)
         setTrendingGames(trending)
         setBestSellers(sellers)
         setBestDeals(deals)
+        void loadHeroDescriptions(trending)
       } catch (error) {
         console.error('Failed to load homepage data:', error)
       } finally {
-        setLoading(false)
+        if (!cancelled) setLoading(false)
       }
     }
 
     loadData()
+    return () => { cancelled = true }
   }, [])
 
   if (loading) {
@@ -106,15 +134,15 @@ export default function HomePage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
 
                   {/* محتوى السلايدر */}
-                  <div className="absolute inset-0 p-8 md:p-16 flex flex-col md:flex-row md:justify-between md:items-end gap-12 z-10">
+                  <div className="absolute inset-0 p-8 md:p-16 flex flex-col md:flex-row md:justify-between md:items-end gap-4 md:gap-12 z-10">
                     
                     {/* الجانب الأيسر: النصوص */}
                     <div className="max-w-xl text-left md:max-w-2xl">
-                      <h1 className="mb-4 text-5xl font-black uppercase tracking-tighter text-white leading-[0.95] sm:text-6xl md:text-7xl font-sans max-w-md">
+                      <h1 className="mb-4 break-words text-4xl font-black uppercase tracking-tighter text-white leading-[0.95] sm:text-6xl md:text-7xl font-sans max-w-md">
                         {slide.name}
                       </h1>
-                      <p className="mb-6 text-sm md:text-base text-gray-300 font-normal leading-relaxed max-w-lg opacity-90">
-                        {slide.description_raw || 'Five years after the events of The Last of Us, Ellie embarks on another journey through a post-apocalyptic America on a mission of vengeance against a mysterious militia.'}
+                      <p className="line-clamp-3 mb-6 text-sm md:text-base text-gray-300 font-normal leading-relaxed max-w-lg opacity-90">
+                        {getHeroDescription(slide, heroDescriptions[slide.id])}
                       </p>
                     </div>
 
@@ -122,7 +150,7 @@ export default function HomePage() {
                     <div className="flex flex-col items-stretch md:items-end gap-3 min-w-[240px]">
                       {/* السعر فوق الأزرار مباشرة */}
                       <span className="text-gray-300 font-medium text-sm md:text-base px-2 md:text-right">
-                        ${slide.price || '49.99'}
+                        {formatPrice(getGamePrice(slide))}
                       </span>
                       
                       <button className="w-full md:w-56 rounded-full bg-white py-3 px-8 font-bold text-slate-950 transition hover:bg-gray-200 text-center text-sm tracking-wide shadow-lg">
@@ -141,10 +169,10 @@ export default function HomePage() {
           </Swiper>
 
           {/* أزرار التنقل الجانبية المخصصة (مطابقة تماماً للصورة من حيث الشكل والشفافية والتأثير الضبابي) */}
-          <button className="swiper-button-prev-custom absolute left-6 top-1/2 z-20 -translate-y-1/2 flex h-24 w-11 items-center justify-center rounded-[1.5rem] bg-neutral-900/40 text-white backdrop-blur-md transition hover:bg-neutral-900/70 cursor-pointer border border-white/5">
+          <button type="button" aria-label="Previous featured game" className="swiper-button-prev-custom absolute bottom-4 left-4 z-20 flex h-11 w-11 md:bottom-auto md:top-1/2 md:h-24 md:-translate-y-1/2 items-center justify-center rounded-[1.5rem] bg-neutral-900/40 text-white backdrop-blur-md transition hover:bg-neutral-900/70 cursor-pointer border border-white/5">
             <FaChevronLeft size={16} />
           </button>
-          <button className="swiper-button-next-custom absolute right-6 top-1/2 z-20 -translate-y-1/2 flex h-24 w-11 items-center justify-center rounded-[1.5rem] bg-neutral-900/40 text-white backdrop-blur-md transition hover:bg-neutral-900/70 cursor-pointer border border-white/5">
+          <button type="button" aria-label="Next featured game" className="swiper-button-next-custom absolute bottom-4 right-4 z-20 flex h-11 w-11 md:bottom-auto md:top-1/2 md:h-24 md:-translate-y-1/2 items-center justify-center rounded-[1.5rem] bg-neutral-900/40 text-white backdrop-blur-md transition hover:bg-neutral-900/70 cursor-pointer border border-white/5">
             <FaChevronRight size={16} />
           </button>
         </section>

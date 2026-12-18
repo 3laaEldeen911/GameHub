@@ -23,27 +23,47 @@ GameHub is a simple React + Vite project that displays games from the RAWG API. 
 
 ## Project Structure
 
-```bash
+```text
 src/
-├── api/
-│   └── rawg.js
 ├── Components/
 │   ├── Footer.jsx
 │   ├── GameCard.jsx
 │   ├── HomePageSections.jsx
+│   ├── InputComponent.jsx
 │   └── NavBar.jsx
 ├── Pages/
-│   ├── AboutPage.jsx
 │   ├── BrowsePage.jsx
+│   ├── CartPage.jsx
 │   ├── Categories.jsx
+│   ├── CheckoutPage.jsx
+│   ├── CheckoutSuccessPage.jsx
 │   ├── GameDetailsPage.jsx
 │   ├── HomePage.jsx
+│   ├── PlaceholderPage.jsx
+│   └── WishlistPage.jsx
+├── api/
+│   └── rawg.js
+├── assets/
+│   ├── G.svg
+│   ├── hero.png
+│   ├── react.svg
+│   └── vite.svg
+├── components/
+│   └── Toast.jsx
+├── context/
+│   └── AuthContext.jsx
+├── pages/
+│   ├── ShoppingCart.jsx
 │   ├── loginPage.jsx
-│   ├── registerPage.jsx
-│   └── ShoppingCart.jsx
+│   └── registerPage.jsx
+├── style/
+│   └── loginPage.css
+├── utils/
+│   └── gamePrice.js
+├── App.css
 ├── App.jsx
-├── main.jsx
-└── index.css
+├── index.css
+└── main.jsx
 ```
 
 ## Installation
@@ -71,7 +91,7 @@ npm run build
 
 ## API
 
-This project uses the RAWG API for game data.
+This project uses the RAWG API for game data. The current demo keeps its RAWG key in `src/api/rawg.js`, so it is visible in the repository and browser bundle. A production setup should keep the key on a server, not in client-side code.
 
 ## Notes
 

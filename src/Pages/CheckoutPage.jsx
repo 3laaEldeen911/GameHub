@@ -2,18 +2,25 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { FaCheckCircle } from 'react-icons/fa'
 import { useAuth } from '../context/AuthContext'
+import { formatPrice, getGamePrice } from '../utils/gamePrice'
+
+const getLineTotal = (item) => getGamePrice(item) * (item.quantity || 1)
 
 export default function CheckoutPage() {
   const navigate = useNavigate()
-  const { user, cart, clearCart } = useAuth()
+  const { user, cart, clearCart, isHydrated } = useAuth()
   const [orderComplete, setOrderComplete] = useState(false)
   const [orderDetails, setOrderDetails] = useState(null)
 
   useEffect(() => {
-    if (cart.length === 0 && !orderComplete) {
-      navigate('/cart')
+    if (isHydrated && cart.length === 0 && !orderComplete) {
+      navigate('/cart', { replace: true })
     }
-  }, [cart, navigate, orderComplete])
+  }, [isHydrated, cart.length, navigate, orderComplete])
+
+  if (!isHydrated || (cart.length === 0 && !orderComplete)) {
+    return <div className="flex min-h-screen items-center justify-center bg-[#070F2B] text-white">Loading checkout...</div>
+  }
 
   if (!user) {
     return (
@@ -29,7 +36,7 @@ export default function CheckoutPage() {
     )
   }
 
-  const subtotal = cart.reduce((sum, item) => sum + (item.price || 39.99), 0)
+  const subtotal = cart.reduce((sum, item) => sum + getLineTotal(item), 0)
   const tax = subtotal * 0.08
   const total = subtotal + tax
 
@@ -76,10 +83,10 @@ export default function CheckoutPage() {
                     </div>
                     <div className="flex-1">
                       <h3 className="font-semibold text-white">{item.name}</h3>
-                      <p className="text-sm text-slate-400">1x Total</p>
+                      <p className="text-sm text-slate-400">Quantity: {item.quantity || 1}</p>
                     </div>
                     <div className="text-right">
-                      <p className="font-semibold text-white">${(item.price || 39.99).toFixed(2)}</p>
+                      <p className="font-semibold text-white">{formatPrice(getLineTotal(item))}</p>
                     </div>
                   </div>
                 ))}
@@ -88,15 +95,15 @@ export default function CheckoutPage() {
               <div className="mt-6 space-y-2 border-t border-white/10 pt-6 text-sm">
                 <div className="flex justify-between text-slate-400">
                   <span>Subtotal</span>
-                  <span>${subtotal.toFixed(2)}</span>
+                  <span>{formatPrice(orderDetails.subtotal)}</span>
                 </div>
                 <div className="flex justify-between text-slate-400">
                   <span>Tax (8%)</span>
-                  <span>${tax.toFixed(2)}</span>
+                  <span>{formatPrice(orderDetails.tax)}</span>
                 </div>
                 <div className="flex justify-between border-t border-white/10 pt-2 text-lg font-bold">
                   <span>Total</span>
-                  <span className="text-cyan-400">${total.toFixed(2)}</span>
+                  <span className="text-cyan-400">{formatPrice(orderDetails.total)}</span>
                 </div>
               </div>
             </div>
@@ -148,9 +155,10 @@ export default function CheckoutPage() {
                 <div className="flex flex-1 flex-col justify-between">
                   <div>
                     <h3 className="font-semibold text-white">{item.name}</h3>
-                    <p className="text-sm text-slate-400">{item.description_raw || 'Game description'}</p>
+                    <p className="line-clamp-2 text-sm text-slate-400">{item.description_raw || 'Game description'}</p>
+                    <p className="text-sm text-slate-400">Quantity: {item.quantity || 1}</p>
                   </div>
-                  <p className="font-semibold text-white">${(item.price || 39.99).toFixed(2)}</p>
+                  <p className="font-semibold text-white">{formatPrice(getLineTotal(item))}</p>
                 </div>
               </div>
             ))}

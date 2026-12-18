@@ -2,7 +2,7 @@ import { FaHeart } from 'react-icons/fa'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { formatPrice, getGamePrice } from '../utils/gamePrice'
-import Toast from './Toast'
+import Toast from '../components/Toast'
 import { useState } from 'react'
 
 export default function GameCard({ game }) {

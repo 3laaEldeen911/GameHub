@@ -4,7 +4,7 @@ import { FaArrowLeft, FaStar, FaHeart, FaShoppingCart } from 'react-icons/fa'
 import { getGameDetails } from '../api/rawg'
 import { formatPrice, getGamePrice } from '../utils/gamePrice'
 import { useAuth } from '../context/AuthContext'
-import Toast from '../Components/Toast'
+import Toast from '../components/Toast'
 
 export default function GameDetailsPage() {
   const { id } = useParams()

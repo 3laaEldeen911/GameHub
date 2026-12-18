@@ -10,6 +10,7 @@ import RegisterPage from './pages/registerPage'
 import WishlistPage from './Pages/WishlistPage'
 import CartPage from './Pages/CartPage'
 import CheckoutPage from './Pages/CheckoutPage'
+import PlaceholderPage from './Pages/PlaceholderPage'
 
 const HomePage = lazy(() => import('./Pages/HomePage'))
 const GameDetailsPage = lazy(() => import('./Pages/GameDetailsPage'))
@@ -29,6 +30,9 @@ function App() {
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<PlaceholderPage title="Forgot password" description="Password reset is not available in this demo." />} />
+          <Route path="/terms" element={<PlaceholderPage title="Terms of use" description="Terms of use have not been published for this demo." />} />
+          <Route path="/privacy" element={<PlaceholderPage title="Privacy policy" description="A privacy policy has not been published for this demo." />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

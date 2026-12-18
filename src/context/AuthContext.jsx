@@ -12,6 +12,7 @@ export function AuthProvider({ children }) {
   const [users, setUsers] = useState([])
   const [wishlist, setWishlist] = useState([])
   const [cart, setCart] = useState([])
+  const [isHydrated, setIsHydrated] = useState(false)
 
   useEffect(() => {
     try {
@@ -25,12 +26,16 @@ export function AuthProvider({ children }) {
       }
     } catch (error) {
       console.error('Failed to load auth data:', error)
+    } finally {
+      setIsHydrated(true)
     }
   }, [])
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ user, users, wishlist, cart }))
-  }, [user, users, wishlist, cart])
+    if (isHydrated) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ user, users, wishlist, cart }))
+    }
+  }, [isHydrated, user, users, wishlist, cart])
 
   const login = (email, password) => {
     const foundUser = users.find((item) => item.email === email)
@@ -141,6 +146,7 @@ export function AuthProvider({ children }) {
       cart,
       cartItemCount,
       isAuthenticated: Boolean(user),
+      isHydrated,
       login,
       register,
       logout,
@@ -153,7 +159,7 @@ export function AuthProvider({ children }) {
       isInWishlist,
       isInCart,
     }),
-    [user, users, wishlist, cart, cartItemCount],
+    [user, users, wishlist, cart, cartItemCount, isHydrated],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
